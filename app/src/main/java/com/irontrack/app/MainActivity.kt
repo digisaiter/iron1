@@ -43,7 +43,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var fa by remember{mutableStateOf(p.getBoolean("fa",true))};var tab by remember{mutableIntStateOf(0)};var page by remember{mutableStateOf("home")};var selected by remember{mutableIntStateOf(1)}
  var status by remember{mutableStateOf((1..16).associateWith{p.getString("day_"+it,"pending")?:"pending"})}
  var checked by remember{mutableStateOf(p.all.filterKeys{it.startsWith("ex_")}.mapNotNull{(k,v)->if(v==true)k else null}.toSet())}
- var weights by remember{mutableStateOf(p.getStringSet("weights",emptySet())?.toList()?.sorted()?:emptyList())};var weightInput by remember{mutableStateOf("")}
+ var weights by remember{mutableStateOf<List<String>>(p.getStringSet("weights", emptySet<String>())?.toList()?.sorted() ?: emptyList())};var weightInput by remember{mutableStateOf("")}
  var left by remember{mutableIntStateOf(90)};var running by remember{mutableStateOf(false)}
  LaunchedEffect(running,left){if(running&&left>0){delay(1000);left--}else if(left==0)running=false}
  fun tr(f:String,e:String)=if(fa)f else e
@@ -53,7 +53,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  if(page=="home")TopAppBar(title={Column{Text("IRON TRACK",fontWeight=FontWeight.Black,letterSpacing=2.sp);Text(tr("مسیر قدرت تو","YOUR STRENGTH JOURNEY"),fontSize=10.sp,color=soft,letterSpacing=1.5.sp)}},actions={TextButton(onClick={fa=!fa;p.edit().putBoolean("fa",fa).apply()}){Text(if(fa)"EN" else "فا",color=lime,fontWeight=FontWeight.Bold)}},colors=TopAppBarDefaults.topAppBarColors(containerColor=ink))
  else TopAppBar(title={Text(tr("روز","DAY")+" "+selected,fontWeight=FontWeight.Black)},navigationIcon={IconButton(onClick={page="home"}){Icon(Icons.Rounded.ArrowBack,null,tint=white)}},colors=TopAppBarDefaults.topAppBarColors(containerColor=ink))
  },bottomBar={if(page=="home")NavigationBar(containerColor=card,contentColor=white){NavigationBarItem(selected=tab==0,onClick={tab=0},icon={Icon(Icons.Rounded.FitnessCenter,null)},label={Text(tr("برنامه","Plan"))});NavigationBarItem(selected=tab==1,onClick={tab=1},icon={Icon(Icons.Rounded.Insights,null)},label={Text(tr("آمار","Insights"))})}}){pad->
- if(page=="detail")DayDetail(days[selected-1],fa,checked,{k,v->checked=if(v)checked+k else checked-k;p.edit().putBoolean(k,v).apply()},status[selected]?:"pending",{s->status=status+(selected to s);p.edit().putString("day_"+selected,s).apply()},left,running,{left=it;running=false},{running=!running},{running=false;left=90},tr,Modifier.padding(pad))
+ if(page=="detail")DayDetail(days[selected-1],fa,checked,{k,v->checked=if(v)checked+k else checked-k;p.edit().putBoolean(k,v).apply()},status[selected]?:"pending",{s->status=status+(selected to s);p.edit().putString("day_"+selected,s).apply()},left,running,{left=it;running=false},{running=!running},{running=false;left=90},::tr,Modifier.padding(pad))
  else if(tab==0)HomeScreen(fa,status,done,{selected=it;page="detail"},{n->status=status+(n to "pending");p.edit().putString("day_"+n,"pending").apply()},Modifier.padding(pad))
  else StatsScreen(fa,status,checked.size,weights,weightInput,{weightInput=it},{val n=weightInput.replace(',','.').toFloatOrNull();if(n!=null&&n in 30f..300f){weights=(weights+(LocalDate.now().toString()+"|"+n)).distinct().sorted();p.edit().putStringSet("weights",weights.toSet()).apply();weightInput=""}},tr,Modifier.padding(pad))
  }}
